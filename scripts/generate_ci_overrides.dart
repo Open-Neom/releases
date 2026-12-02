@@ -107,6 +107,27 @@ void main(List<String> args) {
     putOpenNeomGit('fllama', 'saia_fllama');
   }
 
+  // 2c. Ensure AI / SAIA transitive packages resolve to canonical GitHub repos
+  // whenever an app includes `neom_ia`, `neom_tts`, `neom_corpus`, or `neom_memory`
+  // (e.g. `neom_ia` declares `saia_core` via git while `neom_tts` declares hosted `^1.0.2`).
+  if (depsBlocks.containsKey('neom_ia') ||
+      depsBlocks.containsKey('neom_tts') ||
+      depsBlocks.containsKey('neom_corpus') ||
+      depsBlocks.containsKey('neom_memory')) {
+    for (final pkg in const [
+      'saia_core',
+      'saia_turbovec',
+      'neom_corpus',
+      'neom_tts',
+      'neom_memory',
+    ]) {
+      merged.putIfAbsent(pkg, () => [
+            '    git:',
+            '      url: git@github.com:Open-Neom/$pkg.git',
+          ]);
+    }
+  }
+
   // Guard against pub.dev image >=4.11.0 pairing with archive <4.4.0 (missing ZLibDecoder.decodeLazy)
   // and legacy transitive flutter_secure_storage <11.0.0 constraints (e.g. neom_vr).
   merged.putIfAbsent('archive', () => ['INLINE:^4.7.1']);
