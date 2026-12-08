@@ -803,6 +803,17 @@ jobs:
             fi
           fi
 
+      - name: Verify Android 16 KB Page-Size ELF Alignment on Built AAB/APK
+        run: |
+          if [ -f build/app/outputs/bundle/release/app-release.aab ]; then
+            python3 .cicd_tools/scripts/verify_android_16kb.py \
+              --artifact build/app/outputs/bundle/release/app-release.aab
+          fi
+          if [ -f build/app/outputs/flutter-apk/app-release.apk ]; then
+            python3 .cicd_tools/scripts/verify_android_16kb.py \
+              --artifact build/app/outputs/flutter-apk/app-release.apk
+          fi
+
       - name: Verify ELF Symbol-Version Symmetry (VERS_1.28.2) on Built AAB/APK
         if: hashFiles('scripts/android/verify_ort_elf_abi.py') != ''
         run: |
