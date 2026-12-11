@@ -730,11 +730,22 @@ jobs:
           echo "Runner RAM: ${TOTAL_MB} MB"
           mkdir -p "$HOME/.gradle"
           if [ "$TOTAL_MB" -le 9216 ]; then
+            AVAIL_GB=$(df -BG --output=avail / 2>/dev/null | tail -n1 | tr -dc '0-9' || echo 0)
+            if [ ! -f /swapfile_ci ] && [ "${AVAIL_GB:-0}" -ge 16 ]; then
+              sudo fallocate -l 8G /swapfile_ci
+              sudo chmod 600 /swapfile_ci
+              sudo mkswap /swapfile_ci
+              sudo swapon /swapfile_ci
+              sudo sysctl -w vm.swappiness=20 >/dev/null 2>&1 || true
+              echo "Added 8G CI swapfile (disk avail was ${AVAIL_GB}G):"
+              free -h || true
+            fi
             cat >> "$HOME/.gradle/gradle.properties" <<'EOF'
-          org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=768m -XX:+ExitOnOutOfMemoryError -Dfile.encoding=UTF-8
-          kotlin.daemon.jvmargs=-Xmx1g
+          org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=768m -XX:+ExitOnOutOfMemoryError -Dfile.encoding=UTF-8
+          kotlin.daemon.jvmargs=-Xmx768m
+          org.gradle.parallel=false
           org.gradle.workers.max=2
-          android.r8.maxWorkers=2
+          android.r8.maxWorkers=1
           org.gradle.caching=true
           org.gradle.vfs.watch=false
           EOF
@@ -751,6 +762,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          CMAKE_BUILD_PARALLEL_LEVEL: '2'
         run: |
           if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
             flutter build appbundle --release --no-tree-shake-icons \
