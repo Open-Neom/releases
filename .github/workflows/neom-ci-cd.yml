@@ -1095,20 +1095,24 @@ jobs:
             cp release-meta/ios_notes.txt "$RUNNER_TEMP/fastlane_meta/es-MX/release_notes.txt"
             cp release-meta/ios_notes.txt "$RUNNER_TEMP/fastlane_meta/en-US/release_notes.txt"
 
-            fastlane deliver \
-              --api_key_path "$API_JSON" \
-              --app_identifier "${{ inputs.ios_bundle_id }}" \
-              --app_version "${{ needs.prepare.outputs.semver }}" \
-              --build_number "${{ needs.prepare.outputs.build_number }}" \
-              --metadata_path "$RUNNER_TEMP/fastlane_meta" \
-              --skip_binary_upload true \
-              --skip_screenshots true \
-              --overwrite_screenshots false \
-              --precheck_include_in_app_purchases false \
-              --reject_if_possible true \
-              --submit_for_review true \
-              --automatic_release true \
-              --force true || echo "::warning::IPA subido a App Store Connect / TestFlight; para envío automático a revisión verifica que la ficha inicial esté completa en App Store Connect."
+            FASTLANE_SKIP_UPDATE_CHECK=1 \
+            FASTLANE_HIDE_CHANGELOG=1 \
+            FASTLANE_DISABLE_COLORS=1 \
+            fastlane run upload_to_app_store \
+              api_key_path:"$API_JSON" \
+              app_identifier:"${{ inputs.ios_bundle_id }}" \
+              app_version:"${{ needs.prepare.outputs.semver }}" \
+              build_number:"${{ needs.prepare.outputs.build_number }}" \
+              metadata_path:"$RUNNER_TEMP/fastlane_meta" \
+              skip_binary_upload:true \
+              skip_screenshots:true \
+              overwrite_screenshots:false \
+              precheck_include_in_app_purchases:false \
+              run_precheck_before_submit:false \
+              reject_if_possible:true \
+              submit_for_review:true \
+              automatic_release:true \
+              force:true || echo "::warning::IPA subido a App Store Connect / TestFlight; para envío automático a revisión verifica que la ficha inicial esté completa en App Store Connect."
           fi
 
       - name: Cleanup Ephemeral Keychain & Keys
