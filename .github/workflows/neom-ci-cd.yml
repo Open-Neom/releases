@@ -870,6 +870,15 @@ jobs:
             exit 1
           fi
 
+      - name: Upload Signed AAB Artifact (7-day retention for audit or first Play drop)
+        if: steps.signing.outputs.signed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bin-android-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 7
+          if-no-files-found: error
+
       - name: Upload APK Artifact for Public Releases
         if: inputs.publish_apk_to_releases && steps.signing.outputs.signed == 'true'
         uses: actions/upload-artifact@v4
