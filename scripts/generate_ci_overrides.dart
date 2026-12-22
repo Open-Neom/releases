@@ -128,6 +128,17 @@ void main(List<String> args) {
     }
   }
 
+  // 2d. Ensure `neom_ads_offline` resolves cleanly from the `Open-Neom/neom_ads`
+  // monorepo whenever an app includes `neom_ads` or `neom_ads_offline`.
+  if (depsBlocks.containsKey('neom_ads') ||
+      depsBlocks.containsKey('neom_ads_offline')) {
+    merged.putIfAbsent('neom_ads_offline', () => [
+          '    git:',
+          '      url: git@github.com:Open-Neom/neom_ads.git',
+          '      path: packages/neom_ads_offline',
+        ]);
+  }
+
   // Guard against pub.dev image >=4.11.0 pairing with archive <4.4.0 (missing ZLibDecoder.decodeLazy)
   // and legacy transitive flutter_secure_storage <11.0.0 constraints (e.g. neom_vr).
   merged.putIfAbsent('archive', () => ['INLINE:^4.7.1']);
